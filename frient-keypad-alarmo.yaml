@@ -133,6 +133,17 @@ triggers:
     to: null
     id: "alarm_state_change"
 
+# Scarta a monte i messaggi di stato di Z2M senza azione (last_seen, batteria,
+# linkquality, reset di "action"). Essendo una condizione di primo livello viene
+# valutata prima di avviare la run, quindi questi messaggi non interrompono
+# (mode: restart) l'esecuzione di un comando reale.
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'keypad_input'
+         or (trigger.payload_json is mapping
+             and (trigger.payload_json.action | default('', true)) != '') }}
+
 actions:
   - variables:
       base_topic: !input mqtt_topic
